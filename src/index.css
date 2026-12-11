@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+/* Misma paleta que la app móvil (src/ui.js). */
+@theme {
+  --color-brand-red: #c81026;
+  --color-ink: #14292c;
+  --color-muted: #4f6669;
+  --color-line: #d6e5e6;
+  --color-teal: #076779;
+  --color-teal-soft: #e3f1ef;
+  --color-canvas: #f2f6f6;
+  --color-pink: #cf0072;
+  --color-amber: #f4a500;
+  --color-lime: #87b622;
+  --color-aqua: #269bb1;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --shadow-card: 0 1px 2px rgba(16, 42, 46, 0.05), 0 6px 18px rgba(16, 42, 46, 0.06);
+  --shadow-raised: 0 4px 12px rgba(7, 103, 121, 0.22);
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-ripple: ripple 1.6s ease-out infinite;
+  --animate-beat: beat 1.1s ease-in-out infinite;
+  --animate-grow: grow 1.75s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
+  --animate-pop: pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes ripple {
+    from { opacity: 0.45; transform: scale(0.85); }
+    to { opacity: 0; transform: scale(1.9); }
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.14); }
+  }
+  @keyframes grow {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-canvas); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Marcadores del mapa: el divIcon de Leaflet trae fondo y borde blancos por defecto. */
+.map-pin { background: none; border: none; }
+.leaflet-container { font-family: var(--font-sans); }
+.leaflet-popup-content { margin: 10px 14px; }
