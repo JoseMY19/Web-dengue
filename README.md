@@ -23,17 +23,37 @@ VITE_API_URL=https://appdengue-backend.munisjl.gob.pe/api/v1
 
 ## Producción
 
+La web se publica en el servidor de la municipalidad, detrás del mismo Nginx que el backend:
+
+- `npm run build` toma `VITE_API_URL=/api/v1` de `.env.production`: la web llama a su propio dominio.
+- Nginx sirve `dist/` y reenvía `/api/` al backend (`127.0.0.1:3001`). Así no hay CORS y Chrome no bloquea nada dentro de la red de la municipalidad.
+- La configuración está en [`deploy/nginx.conf`](deploy/nginx.conf). Necesita HTTPS para que el navegador permita usar la ubicación.
+
+### Primer despliegue
+
+1. DNS: el subdominio (por ejemplo `alertadengue.munisjl.gob.pe`) apuntando a la IP pública en el DNS de RCP y a `10.10.40.20` en el DNS interno, igual que el backend.
+2. En el servidor:
+
+   ```bash
+   export PATH=~/node24/node_modules/node-linux-x64/bin:$PATH
+   git clone https://github.com/JoseMY19/Web-dengue.git ~/Web-dengue && cd ~/Web-dengue
+   npm ci && npm run build
+   sudo mkdir -p /var/www/alerta-dengue-web && sudo cp -r dist/. /var/www/alerta-dengue-web/
+   sudo cp deploy/nginx.conf /etc/nginx/sites-available/alerta-dengue-web
+   sudo ln -s /etc/nginx/sites-available/alerta-dengue-web /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+### Actualizar
+
 ```bash
-npm run build    # genera dist/
+cd ~/Web-dengue && git pull
+export PATH=~/node24/node_modules/node-linux-x64/bin:$PATH
+npm ci && npm run build
+sudo rsync -a --delete dist/ /var/www/alerta-dengue-web/
 ```
 
-La web se publica en Vercel (`alerta-dengue-sjl.vercel.app`) desde la rama `main`.
-
-`npm run build` toma `VITE_API_URL` de `.env.production`, que apunta directo al backend de producción.
-
-Dentro de la red de la municipalidad el backend resuelve a una IP interna y Chrome bloquea que un sitio público la llame ("Local Network Access"): hay que permitir "Acceso a la red local" en la configuración del sitio. `vercel.json` ya reenvía `/api/*` al backend para evitarlo, pero el firewall todavía rechaza las conexiones de Vercel; cuando las permita, basta con poner `VITE_API_URL=/api/v1`.
-
-Si se publica en otro hosting, hay que replicar ese reenvío (por ejemplo con un `location /api/` en Nginx). La web necesita HTTPS para que el navegador permita usar la ubicación.
+No hace falta reiniciar Nginx: son archivos estáticos.
 
 ## Panel municipal
 
