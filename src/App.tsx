@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { currentUser, endSession, hasSession, setUnauthorizedHandler, type User } from './api'
 import Auth from './Auth'
 import { AppLogo, Brand, Button, ColorStripe, Icon, type IconName } from './components/ui'
+import Dashboard from './admin/Dashboard'
+import Incidencias from './admin/Incidencias'
 import Postas from './postas/Postas'
 import Reportes from './reportes/Reportes'
 import Sintomas, { type FiltroPostas } from './sintomas/Sintomas'
 
-type Seccion = 'sintomas' | 'postas' | 'reportes'
+type Seccion = 'sintomas' | 'postas' | 'reportes' | 'dashboard' | 'incidencias'
 
 const secciones: { id: Seccion; label: string; icon: IconName }[] = [
   { id: 'sintomas', label: 'Síntomas', icon: 'pulse' },
@@ -14,12 +16,24 @@ const secciones: { id: Seccion; label: string; icon: IconName }[] = [
   { id: 'reportes', label: 'Reportes', icon: 'pin' },
 ]
 
+// Panel municipal: solo para cuentas con rol admin (el backend también lo exige).
+const seccionesAdmin: { id: Seccion; label: string; icon: IconName }[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: 'chart' },
+  { id: 'incidencias', label: 'Incidencias', icon: 'inbox' },
+]
+
+const todas = [...secciones, ...seccionesAdmin]
+
+function seccionesDe(user: User) {
+  return user.role === 'admin' ? todas : secciones
+}
+
 const SPLASH_MS = 1200
 
 // La pestaña activa vive en la URL (#postas), así se conserva al recargar.
 function seccionDeUrl(): Seccion {
   const hash = window.location.hash.slice(1)
-  return secciones.some(s => s.id === hash) ? hash as Seccion : 'sintomas'
+  return todas.some(s => s.id === hash) ? hash as Seccion : 'sintomas'
 }
 
 function Splash() {
@@ -42,7 +56,7 @@ function Splash() {
   )
 }
 
-function Home({ seccion, onSeccion }: { seccion: Seccion; onSeccion: (s: Seccion) => void }) {
+function Home({ user, seccion, onSeccion }: { user: User; seccion: Seccion; onSeccion: (s: Seccion) => void }) {
   // Cada vez que se pide ver postas desde Síntomas cambia la clave: Postas abre con el filtro y ubica al usuario.
   const [postas, setPostas] = useState<{ key: number; filtro: FiltroPostas; ubicar: boolean }>({ key: 0, filtro: 'todos', ubicar: false })
 
@@ -51,24 +65,35 @@ function Home({ seccion, onSeccion }: { seccion: Seccion; onSeccion: (s: Seccion
     onSeccion('postas')
   }
 
+  // Desde el dashboard se abre Incidencias con una seleccionada (o en la lista de pendientes).
+  const [incidencia, setIncidencia] = useState<{ key: number; id?: string }>({ key: 0 })
+  function abrirIncidencia(id?: string) {
+    setIncidencia(actual => ({ key: actual.key + 1, id }))
+    onSeccion('incidencias')
+  }
+
+  const visible = seccionesDe(user).some(s => s.id === seccion) ? seccion : 'sintomas'
+
   return (
-    <main key={seccion} className="animate-fade-up">
-      {seccion === 'sintomas' && <Sintomas onVerPostas={verPostas} />}
-      {seccion === 'postas' && <Postas key={postas.key} filtroInicial={postas.filtro} ubicarAlAbrir={postas.ubicar} />}
-      {seccion === 'reportes' && <Reportes />}
+    <main key={visible} className="animate-fade-up">
+      {visible === 'sintomas' && <Sintomas onVerPostas={verPostas} />}
+      {visible === 'postas' && <Postas key={postas.key} filtroInicial={postas.filtro} ubicarAlAbrir={postas.ubicar} />}
+      {visible === 'reportes' && <Reportes />}
+      {visible === 'dashboard' && <Dashboard onAbrir={abrirIncidencia} />}
+      {visible === 'incidencias' && <Incidencias key={incidencia.key} inicial={incidencia.id} />}
     </main>
   )
 }
 
-function Tabs({ value, onChange, className }: { value: Seccion; onChange: (s: Seccion) => void; className: string }) {
+function Tabs({ items, value, onChange, className }: { items: typeof secciones; value: Seccion; onChange: (s: Seccion) => void; className: string }) {
   return (
     <nav aria-label="Secciones" className={className}>
-      {secciones.map(tab => {
+      {items.map(tab => {
         const active = tab.id === value
         return (
           <a key={tab.id} href={'#' + tab.id} aria-current={active ? 'page' : undefined}
             onClick={event => { event.preventDefault(); onChange(tab.id) }}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 transition
+            className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-4 transition max-lg:px-1
               max-lg:min-h-14 max-lg:flex-col max-lg:gap-0.5 lg:min-h-10
               ${active ? 'bg-[#E1F1EF] font-black text-teal' : 'font-bold text-muted hover:text-ink'}`}>
             <Icon name={tab.icon} size={22} className={`transition ${active ? 'scale-110' : ''}`} />
@@ -124,7 +149,8 @@ export default function App() {
         <header className="border-b border-[#C9DADB] bg-white/95 shadow-[0_2px_10px_rgba(16,42,46,0.05)] backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4.5 py-3">
             <Brand />
-            {user && <Tabs value={seccion} onChange={cambiarSeccion} className="hidden max-w-md flex-1 gap-1 lg:flex" />}
+            {user && <Tabs items={seccionesDe(user)} value={seccion} onChange={cambiarSeccion}
+              className={`hidden flex-1 gap-1 lg:flex ${user.role === 'admin' ? 'max-w-3xl' : 'max-w-md'}`} />}
             {user && (
               <div className="flex items-center gap-3">
                 <span className="hidden text-sm font-bold text-muted xl:block">{user.fullName}</span>
@@ -138,10 +164,10 @@ export default function App() {
       </div>
 
       {user ? <>
-        <Home key={user.id} seccion={seccion} onSeccion={cambiarSeccion} />
+        <Home key={user.id} user={user} seccion={seccion} onSeccion={cambiarSeccion} />
         <div className="pointer-events-none fixed inset-x-0 bottom-3 z-20 flex justify-center px-5 lg:hidden">
-          <Tabs value={seccion} onChange={cambiarSeccion}
-            className="pointer-events-auto flex w-full max-w-105 gap-1 rounded-[36px] border border-[#C9E0E1]/90 bg-white/95 p-1.5
+          <Tabs items={seccionesDe(user)} value={seccion} onChange={cambiarSeccion}
+            className="pointer-events-auto flex w-full max-w-120 gap-1 rounded-[36px] border border-[#C9E0E1]/90 bg-white/95 p-1.5
               shadow-[0_10px_30px_rgba(9,70,80,0.18),0_2px_6px_rgba(9,70,80,0.08)] backdrop-blur" />
         </div>
       </> : <Auth onLogin={setUser} />}

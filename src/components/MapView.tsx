@@ -1,5 +1,5 @@
 import L from 'leaflet'
-import { useEffect, useImperativeHandle, useMemo, useState, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useState, type Ref } from 'react'
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMapEvents } from 'react-leaflet'
 import type { Point } from '../api'
 import { district, DISTRICT_ZOOM } from '../geo'
@@ -41,7 +41,7 @@ function ClickHandler({ onClick }: { onClick?: (point: Point) => void }) {
   return null
 }
 
-export default function MapView({ ref, markers, selectedId, userLocation, onMapClick, onMarkerClick, className = '', crosshair = false }: {
+export default function MapView({ ref, markers, selectedId, userLocation, onMapClick, onMarkerClick, className = '', crosshair = false, focus }: {
   ref?: Ref<MapHandle>
   markers: MapMarker[]
   selectedId?: string | null
@@ -50,6 +50,8 @@ export default function MapView({ ref, markers, selectedId, userLocation, onMapC
   onMarkerClick?: (id: string) => void
   className?: string
   crosshair?: boolean
+  // Punto en el que abre el mapa, en vez del centro del distrito.
+  focus?: Point | null
 }) {
   const [map, setMap] = useState<L.Map | null>(null)
 
@@ -68,10 +70,11 @@ export default function MapView({ ref, markers, selectedId, userLocation, onMapC
     if (map) map.getContainer().style.cursor = crosshair ? 'crosshair' : ''
   }, [map, crosshair])
 
-  const center = useMemo(() => [district.latitude, district.longitude] as [number, number], [])
+  const [center] = useState<[number, number]>(() => focus ? [focus.latitude, focus.longitude] : [district.latitude, district.longitude])
+  const [zoom] = useState(() => focus ? 16 : DISTRICT_ZOOM)
 
   return (
-    <MapContainer ref={setMap} center={center} zoom={DISTRICT_ZOOM} className={'z-0 bg-[#E4EEEE] ' + className} scrollWheelZoom>
+    <MapContainer ref={setMap} center={center} zoom={zoom} className={'z-0 bg-[#E4EEEE] ' + className} scrollWheelZoom>
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19}
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
       <ClickHandler onClick={onMapClick} />
