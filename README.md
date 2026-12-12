@@ -29,7 +29,9 @@ npm run build    # genera dist/
 
 La web se publica en Vercel (`alerta-dengue-sjl.vercel.app`) desde la rama `main`.
 
-`npm run build` toma `VITE_API_URL=/api/v1` de `.env.production`, y `vercel.json` reenvía `/api/*` al backend de producción. El navegador solo habla con el dominio de la web: dentro de la red de la municipalidad el backend resuelve a una IP interna y Chrome bloquea que un sitio público la llame directamente ("Local Network Access"). Por eso no hay que definir `VITE_API_URL` en Vercel.
+`npm run build` toma `VITE_API_URL` de `.env.production`, que apunta directo al backend de producción.
+
+Dentro de la red de la municipalidad el backend resuelve a una IP interna y Chrome bloquea que un sitio público la llame ("Local Network Access"): hay que permitir "Acceso a la red local" en la configuración del sitio. `vercel.json` ya reenvía `/api/*` al backend para evitarlo, pero el firewall todavía rechaza las conexiones de Vercel; cuando las permita, basta con poner `VITE_API_URL=/api/v1`.
 
 Si se publica en otro hosting, hay que replicar ese reenvío (por ejemplo con un `location /api/` en Nginx). La web necesita HTTPS para que el navegador permita usar la ubicación.
 
