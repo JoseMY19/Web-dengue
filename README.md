@@ -27,7 +27,20 @@ VITE_API_URL=https://appdengue-backend.munisjl.gob.pe/api/v1
 npm run build    # genera dist/
 ```
 
-`npm run build` toma `VITE_API_URL` de `.env.production`, que apunta al backend de producción. `dist/` es estático: se sirve con Nginx o cualquier hosting estático, y necesita HTTPS para que el navegador permita usar la ubicación.
+La web se publica en Vercel (`alerta-dengue-sjl.vercel.app`) desde la rama `main`.
+
+`npm run build` toma `VITE_API_URL=/api/v1` de `.env.production`, y `vercel.json` reenvía `/api/*` al backend de producción. El navegador solo habla con el dominio de la web: dentro de la red de la municipalidad el backend resuelve a una IP interna y Chrome bloquea que un sitio público la llame directamente ("Local Network Access"). Por eso no hay que definir `VITE_API_URL` en Vercel.
+
+Si se publica en otro hosting, hay que replicar ese reenvío (por ejemplo con un `location /api/` en Nginx). La web necesita HTTPS para que el navegador permita usar la ubicación.
+
+## Panel municipal
+
+Las cuentas con rol `admin` ven dos pestañas más:
+
+- **Dashboard**: totales, pendientes, atendidos, reportes por día y mapa de todos los reportes.
+- **Incidencias**: lista y mapa de los reportes de los vecinos, con filtros y búsqueda, para marcarlos como atendidos o pendientes.
+
+Usan `GET /admin/reports` y `PATCH /admin/reports/:id/status`, que el backend solo permite a administradores.
 
 ## Datos compartidos con la app móvil
 

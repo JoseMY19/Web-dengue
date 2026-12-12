@@ -123,3 +123,16 @@ export function createReport(point: Point, description: string, address: string)
 export async function deleteReport(id: string) {
   await request<null>('DELETE', '/reports/' + id)
 }
+
+// Panel municipal (solo administradores): todos los reportes de los vecinos.
+export type Incidencia = Report & { ownerId: string }
+export type Estado = Report['status']
+
+export async function listAllReports() {
+  const { items } = await request<{ total: number; items: Incidencia[] }>('GET', '/admin/reports')
+  return items
+}
+
+export function changeReportStatus(id: string, status: Estado) {
+  return request<Incidencia>('PATCH', `/admin/reports/${id}/status`, { status })
+}
