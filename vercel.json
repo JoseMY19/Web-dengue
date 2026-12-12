@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://appdengue-backend.munisjl.gob.pe/api/:path*" }
+  ]
+}
