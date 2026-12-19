@@ -7,11 +7,13 @@ import Incidencias from './admin/Incidencias'
 import Postas from './postas/Postas'
 import Reportes from './reportes/Reportes'
 import Sintomas, { type FiltroPostas } from './sintomas/Sintomas'
+import Zonas from './zonas/Zonas'
 
-type Seccion = 'sintomas' | 'postas' | 'reportes' | 'dashboard' | 'incidencias'
+type Seccion = 'sintomas' | 'zonas' | 'postas' | 'reportes' | 'dashboard' | 'incidencias'
 
 const secciones: { id: Seccion; label: string; icon: IconName }[] = [
   { id: 'sintomas', label: 'Síntomas', icon: 'pulse' },
+  { id: 'zonas', label: 'Casos', icon: 'map' },
   { id: 'postas', label: 'Postas', icon: 'hospital' },
   { id: 'reportes', label: 'Reportes', icon: 'pin' },
 ]
@@ -76,7 +78,8 @@ function Home({ user, seccion, onSeccion }: { user: User; seccion: Seccion; onSe
 
   return (
     <main key={visible} className="animate-fade-up">
-      {visible === 'sintomas' && <Sintomas onVerPostas={verPostas} />}
+      {visible === 'sintomas' && <Sintomas onVerPostas={verPostas} onVerZonas={() => onSeccion('zonas')} />}
+      {visible === 'zonas' && <Zonas onVerPostas={() => verPostas('todos')} />}
       {visible === 'postas' && <Postas key={postas.key} filtroInicial={postas.filtro} ubicarAlAbrir={postas.ubicar} />}
       {visible === 'reportes' && <Reportes />}
       {visible === 'dashboard' && <Dashboard onAbrir={abrirIncidencia} />}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Card, Checkbox, Icon, LinkButton, PageHeader } from '../components/ui'
+import ZonaCercana from '../zonas/ZonaCercana'
 import { alarmas, evaluar, fiebre, niveles, recomendaciones, sintomas, type Item } from './criterios'
 
 export type FiltroPostas = 'todos' | 'hospitales' | 'vacunacion'
@@ -45,7 +46,7 @@ function Paso({ numero, titulo, descripcion, danger = false }: { numero: number;
   )
 }
 
-export default function Sintomas({ onVerPostas }: { onVerPostas: (filtro: FiltroPostas) => void }) {
+export default function Sintomas({ onVerPostas, onVerZonas }: { onVerPostas: (filtro: FiltroPostas) => void; onVerZonas: () => void }) {
   const [marcados, setMarcados] = useState<ReadonlySet<string>>(() => new Set())
   const resultadoRef = useRef<HTMLDivElement>(null)
   const resultado = useMemo(() => evaluar(marcados), [marcados])
@@ -156,6 +157,8 @@ export default function Sintomas({ onVerPostas }: { onVerPostas: (filtro: Filtro
               {!urgente && <Button secondary icon="syringe" onClick={() => onVerPostas('vacunacion')}>Dónde vacunarme</Button>}
             </div>
           </Card>
+
+          <ZonaCercana conSintomas={debeAcudir} onVerMapa={onVerZonas} />
 
           <p className="px-3 text-center text-[12.5px] leading-normal text-muted">
             Esta evaluación orienta, pero no reemplaza la consulta médica. Solo un análisis de sangre confirma el dengue.
