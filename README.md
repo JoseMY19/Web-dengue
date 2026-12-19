@@ -15,7 +15,7 @@ npm install
 npm run dev      # http://localhost:5180
 ```
 
-Sin configurar nada, la web usa el backend local `http://localhost:3010/api/v1`. Para usar otro backend, crea un `.env` con:
+Sin configurar nada, la web usa el backend local `http://localhost:3011/api/v1`. Para usar otro backend, crea un `.env` con:
 
 ```
 VITE_API_URL=https://appdengue-backend.munisjl.gob.pe/api/v1

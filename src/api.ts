@@ -1,6 +1,6 @@
 // Cliente del backend de Alerta Dengue SJL (mismo API que la app móvil).
-// En producción se define VITE_API_URL (https://…/api/v1); en desarrollo, el backend local en el puerto 3010.
-const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3010/api/v1').replace(/\/+$/, '')
+// En producción VITE_API_URL es /api/v1 (Nginx lo reenvía al backend); en desarrollo, el backend local en el puerto 3011.
+const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3011/api/v1').replace(/\/+$/, '')
 const TIMEOUT_MS = 15000
 const SESSION_KEY = 'alerta-dengue-session'
 
