@@ -136,3 +136,34 @@ export async function listAllReports() {
 export function changeReportStatus(id: string, status: Estado) {
   return request<Incidencia>('PATCH', `/admin/reports/${id}/status`, { status })
 }
+
+// Mapa de dengue: casos de la DGE agrupados en focos. El backend nunca envía casos uno por uno.
+export type NivelRiesgo = 'none' | 'low' | 'medium' | 'high'
+export type Periodo = {
+  source: string
+  cutoffDate: string
+  epiWeek: number
+  periodFrom: string
+  periodTo: string
+  totalNotified: number
+}
+// Foco: casos a menos de 200 m entre sí; el punto es el centro del grupo, no una vivienda.
+export type Foco = Point & { id: string; cases: number; level: Exclude<NivelRiesgo, 'none'> }
+export type MapaDengue = Periodo & {
+  locatedCases: number
+  // Casos dentro de un foco publicado: los que muestra el mapa.
+  casesInFoci: number
+  focusRadiusMeters: number
+  minFocusCases: number
+  foci: Foco[]
+}
+// cases es null cuando hay 1 o 2 casos: se muestra como «pocos casos».
+export type RiesgoCercano = Periodo & { radiusMeters: number; level: NivelRiesgo; cases: number | null }
+
+export function getDengueMap() {
+  return request<MapaDengue>('GET', '/dengue-zones')
+}
+
+export function getNearbyRisk(point: Point) {
+  return request<RiesgoCercano>('GET', `/dengue-zones/near?latitude=${point.latitude}&longitude=${point.longitude}`)
+}
